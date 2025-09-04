@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Conecte a Independência</title>
+<style>
+  :root{
+    --bg:#0b0f1a;
+    --surface:#10172a;
+    --muted:#93a4c0;
+    --text:#e6eefc;
+    --primary:#7c3aed;   /* roxo neon - Líderes Políticos */
+    --accent:#22d3ee;    /* ciano neon - Líderes Militares */
+    --success:#22c55e;   /* verde - Mulheres na Independência */
+    --warning:#f59e0b;   /* amarelo - Figuras Regionais */
+    --danger:#ef4444;    /* vermelho - Estrangeiros Influentes */
+    --ring:0 0 24px rgba(124,58,237,.45), 0 0 48px rgba(34,211,238,.25);
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background:
+      radial-gradient(1200px 600px at 10% 10%, rgba(124,58,237,.15), transparent 60%),
+      radial-gradient(900px 500px at 90% 20%, rgba(34,211,238,.12), transparent 60%),
+      radial-gradient(800px 600px at 50% 90%, rgba(124,58,237,.10), transparent 60%),
+      var(--bg);
+    color:var(--text);
+  }
+
+  header{
+    position:sticky; top:0; z-index:5;
+    backdrop-filter: blur(8px);
+    background: linear-gradient(180deg, rgba(16,23,42,.85), rgba(16,23,42,.55));
+    border-bottom:1px solid rgba(255,255,255,.06);
+  }
+  .wrap{
+    max-width:1200px; margin:0 auto; padding:16px 20px;
+    display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+  }
+  h1{font-size: clamp(22px, 3vw, 28px); margin:0; letter-spacing:.2px}
+  .sub{color:var(--muted); font-size:14px}
+
+  .panel{
+    background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+    border:1px solid rgba(255,255,255,.06);
+    border-radius:18px;
+    padding:12px;
+    display:flex; gap:8px; align-items:center; flex-wrap:wrap;
+    box-shadow: var(--ring);
+  }
+  select, button{
+    background:#0f172a;
+    color:var(--text);
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:12px;
+    padding:10px 12px;
+    font-size:14px;
+    outline:none;
+  }
+  select:focus, button:focus{box-shadow:0 0 0 3px rgba(124,58,237,.35)}
+  button{
+    cursor:pointer; border:none;
+    background:linear-gradient(135deg, var(--primary), var(--accent));
+    transition: transform .06s ease, filter .2s ease;
+  }
+  button:hover{filter:saturate(1.15) brightness(1.05)}
+  button:active{transform:scale(.98)}
+  .ghost{
+    background:#0f172a; border:1px solid rgba(255,255,255,.12);
+  }
+
+  main{display:grid; grid-template-columns: 1fr 320px; gap:16px; max-width:1200px; margin:14px auto; padding:0 20px}
+  @media (max-width: 980px){ main{grid-template-columns:1fr} }
+
+  .canvas{
+    position:relative;
+    height: calc(100vh - 150px);
+    min-height:520px;
+    background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01));
+    border:1px solid rgba(255,255,255,.06);
+    border-radius:18px; overflow:hidden;
+  }
+  .toolbar{
+    display:flex; gap:8px; align-items:center; flex-wrap:wrap;
+  }
+
+  .side{
+    display:flex; flex-direction:column; gap:12px;
+  }
+  .card{
+    background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+    border:1px solid rgba(255,255,255,.06);
+    border-radius:18px; padding:14px;
+  }
+  .title{font-weight:700; margin:0 0 6px}
+  .muted{color:var(--muted); font-size:13px; margin-top:4px}
+
+  .badge{
+    display:inline-flex; align-items:center; gap:6px;
+    padding:6px 10px; border-radius:999px;
+    background: rgba(124,58,237,.15);
+    border:1px solid rgba(124,58,237,.35);
+    font-size:12px; color:#d7c8ff;
+  }
+  .badge.green{ background: rgba(34,197,94,.15); border-color: rgba(34,197,94,.35); color:#c9f7d7}
+  .badge.cyan{ background: rgba(34,211,238,.15); border-color: rgba(34,211,238,.35); color:#caf5fb}
+
+  .tooltip{
+    position:absolute; pointer-events:none; z-index:10;
+    background:#0f172a; border:1px solid rgba(255,255,255,.15);
+    border-radius:12px; padding:10px 12px; font-size:13px; max-width:260px;
+    box-shadow: var(--ring);
+    display:none;
+  }
+
+  .modal-backdrop{
+    position:fixed; inset:0; background:rgba(0,0,0,.55);
+    display:none; align-items:center; justify-content:center; z-index:50;
+  }
+  .modal{
+    width:min(720px, 92vw);
+    background:#0f172a; border:1px solid rgba(255,255,255,.12);
+    border-radius:18px; padding:18px;
+  }
+
+  .legend{
+    display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:12px;
+  }
+  .dot{width:12px; height:12px; border-radius:999px; display:inline-block; border:2px solid rgba(255,255,255,.6)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div>
+      <h1>Conecte a Independência</h1>
+      <div class="sub">Descubra como as figuras da Independência do Brasil se conectam.</div>
+    </div>
+    <div class="panel" style="margin-left:auto">
+      <div class="toolbar">
+        <select id="selA" aria-label="Figura A"></select>
+        <select id="selB" aria-label="Figura B"></select>
+        <button id="btnConnect">Conectar</button>
+        <button id="btnRandom" class="ghost">Escolha para mim</button>
+        <button id="btnReset" class="ghost">Resetar</button>
+        <button id="btnHow" class="ghost">Como Jogar</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="canvas" id="canvas">
+    <svg id="svg" width="100%" height="100%" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" style="display:block">
+      <defs>
+        <filter id="glow">
+          <feGaussianBlur stdDeviation="3.5" result="coloredBlur"/>
+          <feMerge>
+            <feMergeNode in="coloredBlur"/>
+            <feMergeNode in="SourceGraphic"/>
+          </feMerge>
+        </filter>
+        <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="rgba(255,255,255,.55)"/>
+        </marker>
+      </defs>
+      <g id="viewport">
+        <g id="edges"></g>
+        <g id="nodes"></g>
+      </g>
+    </svg>
+
+    <div class="tooltip" id="tooltip"></div>
+
+    <div style="position:absolute; left:12px; right:12px; bottom:10px; display:flex; gap:10px; justify-content:space-between; align-items:center;">
+      <div class="panel" style="padding:8px 12px;">
+        <div class="legend">
+          <span class="badge">Conexão</span>
+          <span class="badge green">Caminho</span>
+          <span class="badge cyan">Figura selecionada</span>
+          <span class="dot" style="background:#7c3aed"></span> Políticos
+          <span class="dot" style="background:#22d3ee"></span> Militares
+          <span class="dot" style="background:#22c55e"></span> Mulheres
+          <span class="dot" style="background:#f59e0b"></span> Regionais
+          <span class="dot" style="background:#ef4444"></span> Estrangeiros
+        </div>
+      </div>
+
+      <div class="panel" style="padding:8px 12px;">
+        <label class="muted" style="display:flex; align-items:center; gap:8px">
+          <input type="checkbox" id="chkLabels" checked>
+          Mostrar nomes
+        </label>
+        <label class="muted" style="display:flex; align-items:center; gap:8px; margin-left:10px">
+          <input type="checkbox" id="chkPhysics" checked>
+          Física simples (força)
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="card">
+      <h3 class="title">Detalhes</h3>
+      <div id="details" class="muted">Clique ou toque em uma figura para ver descrição e conexões.</div>
+    </div>
+    <div class="card">
+      <h3 class="title">Filtrar por categoria</h3>
+      <div style="display:flex; gap:8px; flex-wrap:wrap">
+        <label class="badge"><input type="checkbox" class="catFilter" value="Líderes Políticos" checked> Políticos</label>
+        <label class="badge"><input type="checkbox" class="catFilter" value="Líderes Militares" checked> Militares</label>
+        <label class="badge"><input type="checkbox" class="catFilter" value="Mulheres na Independência" checked> Mulheres</label>
+        <label class="badge"><input type="checkbox" class="catFilter" value="Figuras Regionais" checked> Regionais</label>
+        <label class="badge"><input type="checkbox" class="catFilter" value="Estrangeiros Influentes" checked> Estrangeiros</label>
+      </div>
+    </div>
+    <div class="card">
+      <h3 class="title">Caminho encontrado</h3>
+      <div id="pathOut" class="muted">Selecione duas figuras e clique “Conectar”.</div>
+    </div>
+  </aside>
+</main>
+
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="howTitle">
+  <div class="modal">
+    <h3 id="howTitle" class="title" style="font-size:20px">Como Jogar</h3>
+    <ol class="muted" style="line-height:1.5">
+      <li>Escolha duas figuras históricas nos seletores do topo, ou clique em <b>“Escolha para mim”</b>.</li>
+      <li>Clique em <b>“Conectar”</b>. O sistema procura o <b>caminho mais curto</b> entre elas.</li>
+      <li>O caminho aparece destacado em <span class="badge green">verde</span> no grafo e listado ao lado.</li>
+      <li>Arraste os nós para organizar como quiser. Use a roda do mouse/pinça para <b>zoom</b> e arraste o fundo para <b>mover</b>.</li>
+      <li>Use os filtros de categoria para estudar grupos específicos.</li>
+    </ol>
+    <div style="display:flex; justify-content:flex-end; margin-top:12px">
+      <button id="btnCloseModal" class="ghost">Entendi</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================
+// BANCO DE DADOS (figuras por categoria + conexões)
+// ============================================
+const DB = {
+  categorias: {
+    "Líderes Políticos": [
+      { id: 1, nome: "Dom Pedro I", descricao: "Imperador do Brasil, proclamador da Independência.", image: "https://i.imgur.com/gNrfzo3.jpeg" },
+      { id: 2, nome: "José Bonifácio", descricao: "Patriarca da Independência, conselheiro de Dom Pedro I.", image: "https://i.imgur.com/bcilZmV.jpeg" },
+      { id: 3, nome: "Diogo Antônio Feijó", descricao: "Padre e político, regente do Império e defensor do liberalismo.", image: "https://upload.wikimedia.org/wikipedia/commons/0/0e/Oscar_Pereira_da_Silva_-_Retrato_do_Padre_Diogo_Ant%C3%B4nio_Feij%C3%B3%2C_Acervo_do_Museu_Paulista_da_USP_%28cropped%29.jpg" },
+    ],
+    "Líderes Militares": [
+      { id: 4, nome: "Maria Quitéria", descricao: "Heroína baiana; alistou-se disfarçada e lutou na Bahia.", image: "https://imgur.com/5OFeBTO.jpeg" },
+      { id: 5, nome: "Pedro Labatut", descricao: "General francês que comandou tropas pró-independência.", image: "https://upload.wikimedia.org/wikipedia/commons/6/64/Retrato_de_Pierre_Labatut_%28C%C3%A2mara_Municipal_de_Salvador%29.jpg" },
+      { id: 6, nome: "Francisco de Lima e Silva", descricao: "Marechal; pai do Duque de Caxias; atuou nos primeiros anos do Império.", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9f/Francisco_de_Lima_e_Silva_-_Litografia_%28cropped%29.jpg/220px-Francisco_de_Lima_e_Silva_-_Litografia_%28cropped%29.jpg" },
+    ],
+    "Mulheres na Independência": [
+      { id: 7, nome: "Maria Leopoldina", descricao: "Imperatriz; articulou politicamente a separação de Portugal.", image: "https://i.imgur.com/RKwGJA5.jpeg" },
+      { id: 8, nome: "Maria Felipa de Oliveira", descricao: "Liderança popular negra; resistência contra lusos na Bahia.", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Maria-Felipa.png/220px-Maria-Felipa.png" },
+      { id: 9, nome: "Barbara de Alencar", descricao: "Revolucionária nordestina ligada a movimentos emancipadores.", image: "https://i.imgur.com/VjQjnxC.jpeg" },
+    ],
+    "Figuras Regionais": [
+      { id: 10, nome: "Frei Caneca", descricao: "Líder da Confederação do Equador; crítico do autoritarismo.", image: "https://i.imgur.com/JJq7Z8j.jpeg" },
+      { id: 11, nome: "Cipriano Barata", descricao: "Jornalista e político baiano; defensor do republicanismo.", image: "https://upload.wikimedia.org/wikipedia/commons/8/85/Domenico_Failutti_-_Retrato_de_Cipriano_Jos%C3%A9_Barata%2C_Acervo_do_Museu_Paulista_da_USP_%28cropped%29.jpg" },
+      { id: 12, nome: "Domingos José Martins", descricao: "Articulador da Revolução Pernambucana de 1817.", image: "https://i.imgur.com/QRxhblb.jpeg" },
+    ],
+    "Estrangeiros Influentes": [
+      { id: 13, nome: "Thomas Cochrane", descricao: "Almirante escocês; consolidou vitórias navais do Brasil.", image: "https://i.imgur.com/rfwfNtX.jpeg" },
+      { id: 14, nome: "Lord Beresford", descricao: "General inglês em Portugal; influenciou a política luso-brasileira.", image: "https://upload.wikimedia.org/wikipedia/commons/6/6d/William_Carr_Beresford%2C_Viscount_Beresford_by_Sir_William_Beechey_%282%29.jpg" },
+      { id: 15, nome: "José Inácio de Abreu e Lima", descricao: "General pernambucano ligado às lutas na América do Sul.", image: "https://i.imgur.com/pw9wpA5.jpeg" },
+    ],
+  },
+  conexoes: [
+    { de: 1, para: 2, tipo: "Aliança política", descricao: "Bonifácio foi mentor e ministro de Dom Pedro I." },
+    { de: 1, para: 3, tipo: "Conjuntura pós-independência", descricao: "Feijó participou da política imperial após 1822." },
+    { de: 1, para: 7, tipo: "Esposos e aliados", descricao: "Leopoldina apoiou decisões que levaram ao 7 de setembro." },
+    { de: 2, para: 7, tipo: "Articulação", descricao: "Leopoldina e Bonifácio dialogaram sobre medidas pró-ruptura." },
+    { de: 4, para: 5, tipo: "Comando e tropas", descricao: "Labatut liderou forças onde Quitéria se destacou." },
+    { de: 4, para: 8, tipo: "Frente baiana", descricao: "Quitéria e Felipa atuaram em frentes complementares na Bahia." },
+    { de: 8, para: 5, tipo: "Resistência baiana", descricao: "Ações populares e comando militar convergiram contra os portugueses." },
+    { de: 10, para: 11, tipo: "Ideais republicanos", descricao: "Frei Caneca e Cipriano Barata difundiram críticas ao centralismo." },
+    { de: 11, para: 12, tipo: "Redes pernambucanas", descricao: "Barata teve vínculos com líderes de 1817 como Domingos Martins." },
+    { de: 10, para: 12, tipo: "Memória revolucionária", descricao: "A Confederação do Equador dialogou com experiências de 1817." },
+    { de: 1, para: 13, tipo: "Apoio naval", descricao: "Cochrane foi almirante a serviço do Império orientado por D. Pedro." },
+    { de: 13, para: 5, tipo: "Campanhas combinadas", descricao: "Vitórias navais e operações terrestres se articularam." },
+    { de: 3, para: 10, tipo: "Debates políticos", descricao: "Feijó e liberais do Nordeste compartilhavam pautas no Império." },
+    { de: 14, para: 1, tipo: "Contexto luso", descricao: "A atuação de Beresford em Portugal compôs o pano de fundo da ruptura." },
+    { de: 15, para: 11, tipo: "Intelectuais luso-americanos", descricao: "Abreu e Lima e Barata circularam em redes políticas atlânticas." },
+    { de: 15, para: 10, tipo: "Debate republicano", descricao: "Afinidades com correntes críticas à monarquia centralizada." },
+    { de: 6, para: 1, tipo: "Serviço militar imperial", descricao: "Francisco de Lima e Silva serviu como marechal no exército de Dom Pedro I durante o período inicial do Império." },
+    { de: 9, para: 12, tipo: "Movimentos revolucionários nordestinos", descricao: "Bárbara de Alencar esteve envolvida em revoltas semelhantes à Revolução Pernambucana liderada por Domingos Martins." },
+  ]
+};
+
+// Transform DB into DATA format
+const DATA = {
+  categorias: {
+    "Líderes Políticos": { color: "#7c3aed" },
+    "Líderes Militares": { color: "#22d3ee" },
+    "Mulheres na Independência": { color: "#22c55e" },
+    "Figuras Regionais": { color: "#f59e0b" },
+    "Estrangeiros Influentes": { color: "#ef4444" },
+  },
+  figuras: Object.entries(DB.categorias).flatMap(([categoria, figuras]) =>
+    figuras.map(figura => ({ ...figura, categoria }))
+  ),
+  conexoes: DB.conexoes
+};
+
+/* ------------------------ ESTADO E UTIL ------------------------ */
+const svg = document.getElementById('svg');
+const viewport = document.getElementById('viewport');
+const gEdges = document.getElementById('edges');
+const gNodes = document.getElementById('nodes');
+const tooltip = document.getElementById('tooltip');
+const details = document.getElementById('details');
+const pathOut = document.getElementById('pathOut');
+
+const selA = document.getElementById('selA');
+const selB = document.getElementById('selB');
+const btnConnect = document.getElementById('btnConnect');
+const btnRandom = document.getElementById('btnRandom');
+const btnReset = document.getElementById('btnReset');
+const chkLabels = document.getElementById('chkLabels');
+const chkPhysics = document.getElementById('chkPhysics');
+
+const colorByCat = (cat) => DATA.categorias[cat]?.color || "#8888ff";
+
+// Build maps
+const nodeById = new Map(DATA.figuras.map(n => [n.id, { ...n }]));
+const adj = new Map();
+for (const n of DATA.figuras) adj.set(n.id, []);
+for (const e of DATA.conexoes) {
+  adj.get(e.de).push({ to: e.para, meta: e });
+  adj.get(e.para).push({ to: e.de, meta: e });
+}
+
+let sim;
+let nodes = DATA.figuras.map((n, i) => {
+  const cats = Object.keys(DATA.categorias);
+  const ring = cats.indexOf(n.categoria) + 1;
+  const cx = 600 + Math.cos((i * 1.7) % (Math.PI * 2)) * (120 + ring * 90);
+  const cy = 400 + Math.sin((i * 1.7) % (Math.PI * 2)) * (120 + ring * 90);
+  return { ...n, x: cx, y: cy, vx: 0, vy: 0, fixed: false };
+});
+let edges = DATA.conexoes.map(e => ({ ...e }));
+
+let selectedNodeId = null;
+let highlightedPath = [];
+
+/* ------------------------ UI INICIAL ------------------------ */
+function populateSelects() {
+  const groups = {};
+  for (const n of DATA.figuras) {
+    if (!groups[n.categoria]) groups[n.categoria] = [];
+    groups[n.categoria].push(n);
+  }
+  const fill = (sel) => {
+    sel.innerHTML = '';
+    for (const cat of Object.keys(DATA.categorias)) {
+      const optgroup = document.createElement('optgroup');
+      optgroup.label = cat;
+      for (const n of (groups[cat] || [])) {
+        const opt = document.createElement('option');
+        opt.value = n.id;
+        opt.textContent = n.nome;
+        optgroup.appendChild(opt);
+      }
+      sel.appendChild(optgroup);
+    }
+  };
+  fill(selA);
+  fill(selB);
+  selA.selectedIndex = 0;
+  selB.selectedIndex = 1;
+}
+populateSelects();
+
+/* ------------------------ RENDER GRAFO ------------------------ */
+function render() {
+  const activeCats = Array.from(document.querySelectorAll('.catFilter'))
+    .filter(i => i.checked).map(i => i.value);
+  const nodeActive = new Set(nodes.filter(n => activeCats.includes(n.categoria)).map(n => n.id));
+  const edgeActive = edges.filter(e => nodeActive.has(e.de) && nodeActive.has(e.para));
+
+  gEdges.innerHTML = '';
+  for (const e of edgeActive) {
+    const a = nodeById.get(e.de);
+    const b = nodeById.get(e.para);
+    const inPath = isEdgeInPath(e, highlightedPath);
+    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    line.setAttribute('x1', a.x);
+    line.setAttribute('y1', a.y);
+    line.setAttribute('x2', b.x);
+    line.setAttribute('y2', b.y);
+    line.setAttribute('stroke', inPath ? "rgba(34,197,94,.95)" : "rgba(255,255,255,.35)");
+    line.setAttribute('stroke-width', inPath ? 3.5 : 1.5);
+    line.setAttribute('filter', 'url(#glow)');
+    line.setAttribute('marker-end', 'url(#arrow)');
+    line.dataset.de = e.de;
+    line.dataset.para = e.para;
+    gEdges.appendChild(line);
+  }
+
+  gNodes.innerHTML = '';
+  for (const n of nodes) {
+    if (!nodeActive.has(n.id)) continue;
+    const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    g.setAttribute('transform', `translate(${n.x},${n.y})`);
+    g.style.cursor = 'pointer';
+
+    const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    circle.setAttribute('r', 16);
+    circle.setAttribute('fill', colorByCat(n.categoria));
+    circle.setAttribute('stroke', selectedNodeId === n.id ? "#22d3ee" : "rgba(255,255,255,.7)");
+    circle.setAttribute('stroke-width', selectedNodeId === n.id ? 3 : 1.5);
+    circle.setAttribute('filter', 'url(#glow)');
+
+    if (chkLabels.checked) {
+      const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      label.textContent = n.nome;
+      label.setAttribute('x', 22);
+      label.setAttribute('y', 5);
+      label.setAttribute('fill', '#e6eefc');
+      label.setAttribute('font-size', '12');
+      label.setAttribute('paint-order', 'stroke');
+      label.setAttribute('stroke', '#0b0f1a');
+      label.setAttribute('stroke-width', '2');
+      g.appendChild(label);
+    }
+
+    g.addEventListener('pointerdown', startDrag(n));
+    g.addEventListener('pointermove', showTip(n));
+    g.addEventListener('pointerleave', () => { tooltip.style.display = 'none'; });
+    g.addEventListener('click', () => selectNode(n.id));
+
+    g.appendChild(circle);
+    gNodes.appendChild(g);
+  }
+}
+
+function isEdgeInPath(edge, path) {
+  for (let i = 0; i < path.length - 1; i++) {
+    const a = path[i], b = path[i + 1];
+    if ((edge.de === a && edge.para === b) || (edge.de === b && edge.para === a)) return true;
+  }
+  return false;
+}
+
+/* ------------------------ DRAG & PHYSICS ------------------------ */
+let dragging = null;
+function startDrag(n) {
+  return (ev) => {
+    dragging = { n, pointerId: ev.pointerId };
+    ev.currentTarget.setPointerCapture(ev.pointerId);
+    n.fixed = true;
+  };
+}
+svg.addEventListener('pointermove', (ev) => {
+  if (!dragging) return;
+  const pt = clientToSvg(ev.clientX, ev.clientY);
+  dragging.n.x = pt.x;
+  dragging.n.y = pt.y;
+  render();
+});
+svg.addEventListener('pointerup', () => {
+  dragging = null;
+});
+svg.addEventListener('pointercancel', () => dragging = null);
+
+function clientToSvg(clientX, clientY) {
+  const pt = svg.createSVGPoint();
+  pt.x = clientX;
+  pt.y = clientY;
+  const globalPoint = pt.matrixTransform(svg.getScreenCTM().inverse());
+  const viewMatrix = document.getElementById('viewport').getCTM();
+  return pt.matrixTransform(viewMatrix.inverse());
+}
+
+function tick() {
+  if (!chkPhysics.checked) return;
+  for (let i = 0; i < nodes.length; i++) {
+    for (let j = i + 1; j < nodes.length; j++) {
+      const a = nodes[i], b = nodes[j];
+      let dx = a.x - b.x, dy = a.y - b.y;
+      let d2 = dx * dx + dy * dy + 0.01;
+      let force = 3000 / d2;
+      if (!a.fixed) { a.vx += (dx / Math.sqrt(d2)) * force; a.vy += (dy / Math.sqrt(d2)) * force; }
+      if (!b.fixed) { b.vx -= (dx / Math.sqrt(d2)) * force; b.vy -= (dy / Math.sqrt(d2)) * force; }
+    }
+  }
+  for (const e of edges) {
+    const a = nodeById.get(e.de), b = nodeById.get(e.para);
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+    const k = 0.02 * (dist - 180);
+    if (!a.fixed) { a.vx += dx / dist * k; a.vy += dy / dist * k; }
+    if (!b.fixed) { b.vx -= dx / dist * k; b.vy -= dy / dist * k; }
+  }
+  for (const n of nodes) {
+    n.vx *= 0.9; n.vy *= 0.9;
+    if (!n.fixed) { n.x += n.vx; n.y += n.vy; }
+  }
+  render();
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+/* ------------------------ ZOOM / PAN ------------------------ */
+let zoom = 1, panX = 0, panY = 0;
+function applyView() {
+  viewport.setAttribute('transform', `translate(${panX},${panY}) scale(${zoom})`);
+}
+svg.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const delta = e.deltaY > 0 ? 0.9 : 1.1;
+  zoom = Math.min(2.5, Math.max(0.5, zoom * delta));
+  applyView();
+}, { passive: false });
+
+let panning = false, panStart = { x: 0, y: 0 };
+svg.addEventListener('mousedown', (e) => {
+  if (e.target.closest('g')) return;
+  panning = true;
+  panStart = { x: e.clientX - panX, y: e.clientY - panY };
+});
+svg.addEventListener('mousemove', (e) => {
+  if (!panning) return;
+  panX = e.clientX - panStart.x;
+  panY = e.clientY - panStart.y;
+  applyView();
+});
+svg.addEventListener('mouseup', () => panning = false);
+svg.addEventListener('mouseleave', () => panning = false);
+
+/* ------------------------ TOOLTIP / DETALHES ------------------------ */
+function showTip(n) {
+  return (ev) => {
+    const lines = [
+      `<b>${n.nome}</b>`,
+      `<span class="muted">${n.categoria}</span>`,
+      `<div style="margin-top:6px">${n.descricao}</div>`
+    ];
+    tooltip.innerHTML = lines.join('<br/>');
+    tooltip.style.display = 'block';
+    const r = svg.getBoundingClientRect();
+    tooltip.style.left = (ev.clientX - r.left + 14) + 'px';
+    tooltip.style.top = (ev.clientY - r.top + 14) + 'px';
+  };
+}
+
+function selectNode(id) {
+  selectedNodeId = id;
+  const n = nodeById.get(id);
+  const conns = adj.get(id) || [];
+  const list = conns
+    .map(x => {
+      const other = nodeById.get(x.to);
+      return `<li><b>${other.nome}</b> <span class="muted">(${other.categoria})</span> — ${x.meta.tipo}: ${x.meta.descricao}</li>`;
+    })
+    .join('');
+  details.innerHTML = `
+    <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px">
+      <span class="badge cyan">${n.categoria}</span>
+      <span class="badge">${n.nome}</span>
+    </div>
+    <div>${n.descricao}</div>
+    <div class="muted" style="margin-top:8px">Conexões diretas:</div>
+    <ul style="margin:6px 0 0 18px; padding:0">${list || '<li class="muted">Sem conexões diretas registradas.</li>'}</ul>
+  `;
+  render();
+}
+
+/* ------------------------ CAMINHO MAIS CURTO (BFS) ------------------------ */
+function shortestPath(aId, bId) {
+  if (aId === bId) return [aId];
+  const q = [aId];
+  const prev = new Map([[aId, null]]);
+  while (q.length) {
+    const cur = q.shift();
+    for (const { to } of adj.get(cur)) {
+      if (!prev.has(to)) {
+        prev.set(to, cur);
+        q.push(to);
+        if (to === bId) {
+          const path = [];
+          let x = bId;
+          while (x !== null) { path.unshift(x); x = prev.get(x); }
+          return path;
+        }
+      }
+    }
+  }
+  return [];
+}
+
+function showPath(path) {
+  highlightedPath = path;
+  if (path.length <= 1) {
+    pathOut.innerHTML = `<span class="muted">Nenhum caminho encontrado com as conexões atuais.</span>`;
+  } else {
+    const html = path.map((id, i) => {
+      const n = nodeById.get(id);
+      let result = `<span class="badge green" style="margin:2px">${n.nome}</span>`;
+      if (i < path.length - 1) {
+        const conn = DATA.conexoes.find(c => (c.de === path[i] && c.para === path[i + 1]) || (c.de === path[i + 1] && c.para === path[i]));
+        if (conn) {
+          result += `<div style="margin:4px 0; font-size:12px; color:#93a4c0">${conn.tipo}: ${conn.descricao}</div>`;
+        }
+        result += `<span class="muted">→</span>`;
+      }
+      return result;
+    }).join('');
+    pathOut.innerHTML = html;
+  }
+  render();
+}
+
+/* ------------------------ CONTROLES ------------------------ */
+btnConnect.addEventListener('click', () => {
+  const a = parseInt(selA.value, 10);
+  const b = parseInt(selB.value, 10);
+  const path = shortestPath(a, b);
+  showPath(path);
+});
+
+btnRandom.addEventListener('click', () => {
+  const ids = DATA.figuras.map(n => n.id);
+  let a = ids[Math.floor(Math.random() * ids.length)];
+  let b = a;
+  while (b === a) b = ids[Math.floor(Math.random() * ids.length)];
+  selA.value = a;
+  selB.value = b;
+  const path = shortestPath(a, b);
+  showPath(path);
+});
+
+btnReset.addEventListener('click', () => {
+  highlightedPath = [];
+  selectedNodeId = null;
+  pathOut.textContent = 'Selecione duas figuras e clique “Conectar”.';
+  details.textContent = 'Clique ou toque em uma figura para ver descrição e conexões.';
+  nodes.forEach((n, i) => {
+    const cats = Object.keys(DATA.categorias);
+    const ring = cats.indexOf(n.categoria) + 1;
+    n.x = 600 + Math.cos((i * 1.7) % (Math.PI * 2)) * (120 + ring * 90);
+    n.y = 400 + Math.sin((i * 1.7) % (Math.PI * 2)) * (120 + ring * 90);
+    n.vx = 0;
+    n.vy = 0;
+    n.fixed = false;
+  });
+  zoom = 1;
+  panX = 0;
+  panY = 0;
+  applyView();
+  render();
+});
+
+chkLabels.addEventListener('change', render);
+chkPhysics.addEventListener('change', () => { /* apenas alterna no tick */ });
+
+document.querySelectorAll('.catFilter').forEach(cb => {
+  cb.addEventListener('change', render);
+});
+
+svg.addEventListener('dblclick', (e) => {
+  if (selectedNodeId) {
+    if (document.activeElement === selA) selA.value = selectedNodeId;
+    else if (document.activeElement === selB) selB.value = selectedNodeId;
+  }
+});
+
+/* ------------------------ MODAL COMO JOGAR ------------------------ */
+const modalBackdrop = document.getElementById('modalBackdrop');
+document.getElementById('btnHow').addEventListener('click', () => {
+  modalBackdrop.style.display = 'flex';
+});
+document.getElementById('btnCloseModal').addEventListener('click', () => {
+  modalBackdrop.style.display = 'none';
+});
+modalBackdrop.addEventListener('click', (e) => {
+  if (e.target === modalBackdrop) modalBackdrop.style.display = 'none';
+});
+
+/* ------------------------ BOOT ------------------------ */
+function boot() {
+  nodes = nodes.map(n => {
+    nodeById.set(n.id, n);
+    return n;
+  });
+  render();
+}
+boot();
+</script>
+</body>
+</html>
